@@ -1,0 +1,182 @@
+index.html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pride Flag Fullscreen</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: #0b0b0c;
+      color: white;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .ui {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(1200px 700px at 50% 30%, rgba(255,255,255,.08), transparent 60%);
+      z-index: 10;
+    }
+
+    .panel {
+      width: min(820px, 92vw);
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(18,18,22,.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.1);
+      box-shadow: 0 18px 60px rgba(0,0,0,.45);
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border-radius: 14px;
+      border: 1px solid #2c2c31;
+      background: #17171a;
+      color: white;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    button {
+      padding: 14px 22px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .start { background: white; color: black; }
+    .reset { background: #2b2b2f; color: white; margin-left: 10px; }
+
+    .flag {
+      position: fixed;
+      inset: 0;
+      display: none;
+    }
+
+    .stripes {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+    }
+
+    .stripes div:nth-child(1){background:#E40303}
+    .stripes div:nth-child(2){background:#FF8C00}
+    .stripes div:nth-child(3){background:#FFED00}
+    .stripes div:nth-child(4){background:#008026}
+    .stripes div:nth-child(5){background:#004DFF}
+    .stripes div:nth-child(6){background:#750787}
+
+    .messageWrap {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .message {
+      font-size: clamp(36px, 7vw, 100px);
+      font-weight: 950;
+      text-align: center;
+      padding: 24px 28px;
+      border-radius: 28px;
+      background: rgba(0,0,0,.25);
+      backdrop-filter: blur(12px);
+      text-shadow: 0 12px 40px rgba(0,0,0,.6);
+      border: 1px solid rgba(255,255,255,.15);
+      text-transform: uppercase;
+    }
+
+    .exitHint {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      opacity: .85;
+      background: rgba(0,0,0,.35);
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="ui" id="ui">
+    <div class="panel">
+      <input id="text" maxlength="60" value="LOVE IS LOVE 🌈">
+      <button class="start" id="start">START (FULLSCREEN)</button>
+      <button class="reset" id="reset">RESET</button>
+      <p style="opacity:.7;font-size:14px;margin-top:12px">
+        Click Start → fullscreen pride flag
+      </p>
+    </div>
+  </div>
+
+  <div class="flag" id="flag">
+    <div class="stripes">
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+    <div class="messageWrap">
+      <div class="message" id="msg">LOVE IS LOVE 🌈</div>
+    </div>
+  </div>
+
+  <div class="exitHint" id="exitHint">Click anywhere to exit</div>
+
+  <script>
+    const startBtn = document.getElementById('start');
+    const resetBtn = document.getElementById('reset');
+    const flag = document.getElementById('flag');
+    const msg = document.getElementById('msg');
+    const input = document.getElementById('text');
+    const ui = document.getElementById('ui');
+    const exitHint = document.getElementById('exitHint');
+
+    async function start() {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen().catch(()=>{});
+      }
+      msg.textContent = input.value || "LOVE IS LOVE 🌈";
+      ui.style.display = "none";
+      flag.style.display = "block";
+      exitHint.style.display = "block";
+    }
+
+    async function reset() {
+      flag.style.display = "none";
+      exitHint.style.display = "none";
+      ui.style.display = "grid";
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(()=>{});
+      }
+    }
+
+    startBtn.onclick = start;
+    resetBtn.onclick = reset;
+    flag.onclick = reset;
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && flag.style.display === "block") {
+        reset();
+      }
+    });
+  </script>
+
+</body>
+</html>
